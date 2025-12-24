@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas 🎄</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --red:#c1121f;
+  --gold:#f1c40f;
+  --dark:#0b132b;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,var(--dark),#000);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* Canvases */
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+#snow{z-index:1}
+#fireworks{z-index:3}
+
+/* Lights */
+.lights{
+  position:fixed;
+  top:10px;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  z-index:5;
+}
+.bulb{
+  width:14px;height:14px;border-radius:50%;
+  animation:blink 1.4s infinite alternate;
+}
+.bulb:nth-child(1){background:gold}
+.bulb:nth-child(2){background:red;animation-delay:.3s}
+.bulb:nth-child(3){background:lime;animation-delay:.6s}
+.bulb:nth-child(4){background:cyan;animation-delay:.9s}
+@keyframes blink{from{opacity:.3}to{opacity:1}}
+
+/* Hero */
+.hero{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:30px;
+  position:relative;
+  z-index:2;
+}
+.card{
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(18px);
+  border-radius:30px;
+  padding:60px 40px;
+  max-width:700px;
+  box-shadow:0 0 60px rgba(241,196,15,.35);
+}
+h1{
+  font-family:'Great Vibes',cursive;
+  font-size:4.2rem;
+  color:var(--gold);
+  text-shadow:0 0 25px rgba(241,196,15,.8);
+}
+.typing{
+  margin-top:25px;
+  font-size:1.2rem;
+  min-height:32px;
+}
+button{
+  margin-top:35px;
+  padding:15px 45px;
+  border:none;
+  border-radius:50px;
+  background:linear-gradient(45deg,var(--red),var(--gold));
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:0 0 30px rgba(241,196,15,.8);
+  transition:.3s;
+}
+button:hover{transform:scale(1.1)}
+
+/* Santa */
+.santa{
+  position:fixed;
+  top:18%;
+  left:-200px;
+  font-size:80px;
+  animation:santaFly 20s linear infinite;
+  z-index:4;
+}
+@keyframes santaFly{
+  from{left:-200px}
+  to{left:110%}
+}
+
+/* Music */
+.music{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:22px;
+  box-shadow:0 0 20px var(--gold);
+  z-index:10;
+}
+
+/* Confetti */
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(360deg);opacity:0;}
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="fireworks"></canvas>
+
+<div class="lights">
+  <div class="bulb"></div>
+  <div class="bulb"></div>
+  <div class="bulb"></div>
+  <div class="bulb"></div>
+</div>
+
+<div class="santa">🎅</div>
+
+<div class="music" onclick="toggleMusic()">🎵</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/12/21/audio_f19d4c1b5d.mp3">
+</audio>
+
+<section class="hero">
+  <div class="card">
+    <h1>Merry Christmas</h1>
+    <div class="typing" id="typing"></div>
+    <button onclick="celebrate()">Celebrate 🎄</button>
+  </div>
+</section>
+
+<footer>
+  ✨ Wishing you peace, joy & magic this Christmas ✨. 
+<br>
+🎄Made With 💖 By Naman.🎄
+</footer>
+
+<script>
+/* Typing */
+const msg="May your Christmas be filled with warmth, joy and unforgettable moments 🎁✨";
+let ti=0;
+(function type(){
+  if(ti<msg.length){
+    typing.textContent+=msg[ti++];
+    setTimeout(type,45);
+  }
+})();
+
+/* Music */
+const music=document.getElementById("bgMusic");
+let playing=false;
+function toggleMusic(){
+  playing?music.pause():music.play();
+  playing=!playing;
+}
+
+/* Snow */
+const snow=document.getElementById("snow");
+const sctx=snow.getContext("2d");
+function resizeAll(){
+  snow.width=fire.width=innerWidth;
+  snow.height=fire.height=innerHeight;
+}
+const fire=document.getElementById("fireworks");
+const fctx=fire.getContext("2d");
+resizeAll(); addEventListener("resize",resizeAll);
+
+const flakes=Array.from({length:160},()=>({
+  x:Math.random()*snow.width,
+  y:Math.random()*snow.height,
+  r:Math.random()*3+1,
+  s:Math.random()*1+0.5
+}));
+(function snowAnim(){
+  sctx.clearRect(0,0,snow.width,snow.height);
+  sctx.fillStyle="white";
+  flakes.forEach(f=>{
+    sctx.beginPath();
+    sctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    sctx.fill();
+    f.y+=f.s;
+    if(f.y>snow.height){f.y=0;f.x=Math.random()*snow.width;}
+  });
+  requestAnimationFrame(snowAnim);
+})();
+
+/* Fireworks */
+let particles=[];
+function firework(x,y){
+  const colors=["#f1c40f","#c1121f","#ffffff"];
+  for(let i=0;i<80;i++){
+    const angle=Math.random()*Math.PI*2;
+    const speed=Math.random()*5+2;
+    particles.push({
+      x,y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      life:60,
+      color:colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+}
+(function fireworks(){
+  fctx.clearRect(0,0,fire.width,fire.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.vy+=0.03;
+    p.life--;
+    fctx.beginPath();
+    fctx.arc(p.x,p.y,2,0,Math.PI*2);
+    fctx.fillStyle=p.color;
+    fctx.fill();
+    if(p.life<=0)particles.splice(i,1);
+  });
+  requestAnimationFrame(fireworks);
+})();
+
+/* Celebrate */
+function celebrate(){
+  firework(innerWidth/2,innerHeight/3);
+  for(let i=0;i<120;i++){
+    const c=document.createElement("div");
+    c.style.position="fixed";
+    c.style.left=Math.random()*100+"vw";
+    c.style.top="-10px";
+    c.style.width="8px";
+    c.style.height="8px";
+    c.style.borderRadius="50%";
+    c.style.background=["red","gold","white"][Math.floor(Math.random()*3)];
+    c.style.animation=`fall ${Math.random()*3+2}s linear`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+/* Ambient Fireworks */
+setInterval(()=>{
+  firework(Math.random()*innerWidth,Math.random()*innerHeight/2);
+},4500);
+</script>
+
+</body>
+</html>
